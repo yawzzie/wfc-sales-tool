@@ -1,5 +1,5 @@
 // Name card photo -> contact fields.
-import { GEMINI_MODEL } from './config.js';
+import { CLAUDE_MODEL } from './config.js';
 import { parseCard } from './lib.js';
 
 export async function shrink(file, max, quality) {
@@ -11,24 +11,36 @@ export async function shrink(file, max, quality) {
   return c.toDataURL('image/jpeg', quality);
 }
 
-const PROMPT = `This is a photo of a business card. Reply with JSON only, with string keys name, jobTitle, company, phone, email.
+const PROMPT = `This is a photo of a business card. Extract the contact details.
 Use "" for anything not on the card; never guess. For phone prefer the mobile number, never fax. Keep Chinese names in Chinese if no romanised name is printed.`;
 
-async function gemini(dataUrl, key) {
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-    body: JSON.stringify({
-      contents: [{ parts: [{ inline_data: { mime_type: 'image/jpeg', data: dataUrl.split(',')[1] } }, { text: PROMPT }] }],
-      generationConfig: { responseMimeType: 'application/json' },
-    }),
-    signal: AbortSignal.timeout(30000),
-  });
-  if (!res.ok) throw new Error(`AI reader error ${res.status}`);
-  const parts = (await res.json()).candidates?.[0]?.content?.parts ?? [];
-  const out = JSON.parse(parts.filter(p => !p.thought).map(p => p.text ?? '').join(''));
-  const card = Array.isArray(out) ? out[0] : out;
-  return Object.fromEntries(['name', 'jobTitle', 'company', 'phone', 'email'].map(k => [k, String(card?.[k] ?? '')]));
+const FIELDS = ['name', 'jobTitle', 'company', 'phone', 'email'];
+const SCHEMA = { type: 'object', properties: Object.fromEntries(FIELDS.map(k => [k, { type: 'string' }])), required: FIELDS, additionalProperties: false };
+
+async function claude(dataUrl, apiKey) {
+  const { default: Anthropic } = await import('https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.16.0/+esm');
+  // The key is the user's own, typed into Settings on their own phone, so calling from the browser is intended.
+  const client = new Anthropic({ apiKey, dangerouslyAllowBrowser: true, timeout: 60000, maxRetries: 1 });
+  try {
+    const res = await client.beta.messages.create({
+      model: CLAUDE_MODEL,
+      max_tokens: 16000,
+      betas: ['server-side-fallback-2026-07-01'],
+      fallbacks: 'default',
+      output_config: { effort: 'low', format: { type: 'json_schema', schema: SCHEMA } },
+      messages: [{ role: 'user', content: [
+        { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: dataUrl.split(',')[1] } },
+        { type: 'text', text: PROMPT },
+      ] }],
+    });
+    if (res.stop_reason !== 'end_turn') throw new Error(`Claude stopped early (${res.stop_reason})`);
+    return JSON.parse(res.content.filter(b => b.type === 'text').map(b => b.text).join(''));
+  } catch (e) {
+    if (e instanceof Anthropic.AuthenticationError) throw new Error('Claude did not accept the API key. Check it in Settings', { cause: e });
+    if (e instanceof Anthropic.APIConnectionError) throw new Error('Could not reach Claude', { cause: e });
+    if (e instanceof Anthropic.APIError) throw new Error(`Claude error ${e.status}: ${e.error?.error?.message ?? e.message}`, { cause: e });
+    throw e;
+  }
 }
 
 async function basic(dataUrl) {
@@ -41,7 +53,7 @@ async function basic(dataUrl) {
 /** Returns { fields, warning }. */
 export async function readCard(dataUrl, aiKey) {
   if (aiKey) {
-    try { return { fields: await gemini(dataUrl, aiKey) }; }
+    try { return { fields: await claude(dataUrl, aiKey.trim()) }; }
     catch (e) { console.error(e); return { fields: await basic(dataUrl), warning: `${e.message}. Used the basic reader, please check each field.` }; }
   }
   return { fields: await basic(dataUrl), warning: 'Basic reader used. Please check each field.' };

@@ -21,7 +21,7 @@ Anything already saved on the phone moves to the account at first sign-in.
 
 ## Better card reading (optional)
 
-Create a Gemini API key at [aistudio.google.com/apikey](https://aistudio.google.com/apikey) and paste it into the app's Settings. Without a key the built-in basic reader is used (English only, less accurate). With a key the card photo is sent to Google to be read; free-tier terms allow Google to use it to improve their products.
+Create a Claude API key at [platform.claude.com](https://platform.claude.com/settings/keys) and paste it into the app's Settings. Without a key the built-in basic reader is used (English only, less accurate). With a key the card photo is sent to Anthropic to be read and each scan is billed to that key. Use a separate key with a spend limit, since it is stored on the phone. The model is set in `config.js`.
 
 ## Reminders
 

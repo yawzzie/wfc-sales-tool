@@ -221,7 +221,7 @@ const pages = {
         ${field('Website', 'website', p.website)}
         <label>Short company introduction<textarea name="intro" rows="6">${esc(p.intro)}</textarea></label>
         ${field('Usual venue', 'place', p.place, 'placeholder="Optional"')}
-        <label>AI card reader key<input name="aiKey" type="password" value="${esc(p.aiKey)}" autocomplete="off"><span class="hint">Optional, much more accurate. Get a Gemini API key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> and paste it here.</span></label>
+        <label>Claude API key (card reader)<input name="aiKey" type="password" value="${esc(p.aiKey)}" autocomplete="off"><span class="hint">Optional, much more accurate. Create a key at <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com</a> and paste it here.</span></label>
         <button>Save settings</button>
       </form>
       <h2>Reminders</h2>
