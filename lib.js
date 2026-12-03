@@ -1,12 +1,20 @@
 // Pure helpers (no DOM), covered by test.mjs.
 export const DEFAULTS = {
-  name: '', title: '', phone: '',
+  name: '', title: '',
   company: 'WFC Systems',
-  website: 'www.wfcsystems.com',
-  intro: 'WFC Systems is a Malaysian automation company that helps manufacturers, warehouses and logistics operations improve material flow with reliable, customisable AI and Autonomous Mobile Robot (AMR) solutions, supported locally from planning through after-sales service.',
+  intro: 'We provide AI solutions & AMR automation.',
   place: '',
   aiKey: '',
 };
+
+const OLD_INTRO = 'WFC Systems is a Malaysian automation company that helps manufacturers, warehouses and logistics operations improve material flow with reliable, customisable AI and Autonomous Mobile Robot (AMR) solutions, supported locally from planning through after-sales service.';
+
+/** Saved settings over the defaults. A phone still holding the old long introduction gets the new one. */
+export function withDefaults(saved) {
+  const p = { ...DEFAULTS, ...saved };
+  if (p.intro === OLD_INTRO) p.intro = DEFAULTS.intro;
+  return p;
+}
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
@@ -24,17 +32,14 @@ export function waNumber(phone) {
 }
 
 export function buildMessage(me, lead) {
-  const p = { ...DEFAULTS, ...me };
+  const p = withDefaults(me);
   const who = [p.name && `I'm ${p.name}`, p.title].filter(Boolean).join(', ');
   const appt = lead.when
-    ? ['We have made an appointment:', `Date: ${fmtDate(lead.when)}`, `Time: ${fmtTime(lead.when)}`, lead.place && `Venue: ${lead.place}`, '', 'See you soon!'].filter(x => x || x === '').join('\n')
-    : 'Looking forward to keeping in touch. See you soon!';
+    && ['We have made an appointment:', `Date: ${fmtDate(lead.when)}`, `Time: ${fmtTime(lead.when)}`, lead.place && `Venue: ${lead.place}`].filter(Boolean).join('\n');
   return [
     `Hi ${lead.name || 'there'},`,
-    `It was great meeting you!${who ? ` ${who} from ${p.company}.` : ''}`,
-    p.intro,
+    [`It was great meeting you!`, who && `${who} from ${p.company}.`, p.intro].filter(Boolean).join(' '),
     appt,
-    [p.name, p.company, p.phone, p.website].filter(Boolean).join('\n'),
   ].filter(Boolean).join('\n\n');
 }
 

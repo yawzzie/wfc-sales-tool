@@ -1,4 +1,4 @@
-import { DEFAULTS, esc, fmtDate, fmtTime, waNumber, buildMessage, buildIcs, gcalUrl, toCsv, findDuplicate } from './lib.js';
+import { withDefaults, esc, fmtDate, fmtTime, waNumber, buildMessage, buildIcs, gcalUrl, toCsv, findDuplicate } from './lib.js';
 import { createStore } from './store.js';
 import { readCard, shrink } from './ocr.js';
 
@@ -14,7 +14,7 @@ function toast(msg) {
 }
 const fail = e => { console.error(e); toast(e?.name === 'QuotaExceededError' ? 'Phone storage is full. Export, then delete old clients.' : `Something went wrong: ${e?.code || e?.message || e}`); };
 const go = hash => { if (location.hash === hash) render(); else location.hash = hash; };
-const me = () => ({ ...DEFAULTS, name: store.user?.name ?? '', ...store.profile });
+const me = () => withDefaults({ name: store.user?.name ?? '', ...store.profile });
 const lead = id => store.leads.find(l => l.id === id);
 function save(l) { try { store.saveLead(l); return true; } catch (e) { fail(e); return false; } }
 
@@ -57,7 +57,7 @@ const pages = {
     view.innerHTML = `
       <h1>Good ${hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening'}${who ? `, ${esc(who)}` : ''}</h1>
       <p class="sub">${esc(fmtDate(Date.now()))}</p>
-      ${me().name && me().phone ? '' : '<p class="note">Add your name and phone so they appear in your messages. <a href="#settings">Set up now</a></p>'}
+      ${me().name ? '' : '<p class="note">Add your name so it appears in your messages. <a href="#settings">Set up now</a></p>'}
       <div class="stats">
         <a href="#home"><b>${today}</b>Today</a><a href="#home"><b>${up.length}</b>Upcoming</a><a href="#clients"><b>${store.leads.length}</b>Clients</a>
       </div>
@@ -171,7 +171,7 @@ const pages = {
     const subject = l.when ? `Our appointment on ${fmtDate(l.when)} - ${me().company}` : `Nice meeting you - ${me().company}`;
     view.innerHTML = `<h1>${l.when ? 'Appointment saved' : 'Send introduction'}</h1>
       <p class="sub">${esc(l.when ? `${l.name} · ${fmtDate(l.when)}, ${fmtTime(l.when)}` : l.name)}</p>
-      <label>Message <span class="hint">You can edit before sending.</span><textarea id="msg" rows="14">${esc(buildMessage(me(), l))}</textarea></label>
+      <label>Message <span class="hint">You can edit before sending.</span><textarea id="msg" rows="10">${esc(buildMessage(me(), l))}</textarea></label>
       ${l.phone ? '<a class="btn wa" id="wa" target="_blank" rel="noopener">Send by WhatsApp</a>' : ''}
       ${l.email ? '<a class="btn" id="mail">Send by email</a>' : ''}
       ${l.phone || l.email ? '' : `<p class="note">No phone or email saved. <a href="#edit/${esc(id)}">Add one</a></p>`}
@@ -216,10 +216,8 @@ const pages = {
       <form>
         ${field('Your name', 'name', p.name, 'required')}
         ${field('Your job title', 'title', p.title, 'placeholder="BD & Project Manager"')}
-        ${field('Your phone', 'phone', p.phone, 'type="tel"')}
         ${field('Company', 'company', p.company)}
-        ${field('Website', 'website', p.website)}
-        <label>Short company introduction<textarea name="intro" rows="6">${esc(p.intro)}</textarea></label>
+        <label>Short company introduction<textarea name="intro" rows="3">${esc(p.intro)}</textarea></label>
         ${field('Usual venue', 'place', p.place, 'placeholder="Optional"')}
         <label>Claude API key (card reader)<input name="aiKey" type="password" value="${esc(p.aiKey)}" autocomplete="off"><span class="hint">Optional, much more accurate. Create a key at <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com</a> and paste it here.</span></label>
         <button>Save settings</button>

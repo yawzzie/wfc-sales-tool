@@ -1,6 +1,6 @@
 // Run: node test.mjs
 import assert from 'node:assert/strict';
-import { waNumber, parseCard, buildMessage, buildIcs, gcalUrl, toCsv, findDuplicate, esc } from './lib.js';
+import { DEFAULTS, withDefaults, waNumber, parseCard, buildMessage, buildIcs, gcalUrl, toCsv, findDuplicate, esc } from './lib.js';
 
 assert.equal(waNumber('012-345 6789'), '60123456789');
 assert.equal(waNumber('+60 (0)12 345 6789'), '60123456789');
@@ -24,8 +24,11 @@ const lead = { id: 'a', name: 'Mei Ling', company: 'Contoh, Sdn', phone: '012 34
 const msg = buildMessage({ name: 'Alex', title: 'Manager' }, lead);
 assert.match(msg, /Hi Mei Ling,/);
 assert.match(msg, /I'm Alex, Manager from WFC Systems/);
-assert.match(msg, /Date: .*December 2026\nTime: .*\nVenue: Their office\n\nSee you soon!/);
-assert.doesNotMatch(buildMessage({}, { name: 'X' }), /Date:|undefined/);
+assert.match(msg, /We provide AI solutions & AMR automation\.\n\nWe have made an appointment:\nDate: .*December 2026\nTime: .*\nVenue: Their office$/);
+assert.match(buildMessage({}, { ...lead, place: '' }), /\nTime: [^\n]*$/);
+assert.equal(buildMessage({}, { name: 'X' }), 'Hi X,\n\nIt was great meeting you! We provide AI solutions & AMR automation.');
+assert.equal(withDefaults({ intro: 'My own words.' }).intro, 'My own words.');
+assert.equal(withDefaults({ intro: 'WFC Systems is a Malaysian automation company that helps manufacturers, warehouses and logistics operations improve material flow with reliable, customisable AI and Autonomous Mobile Robot (AMR) solutions, supported locally from planning through after-sales service.' }).intro, DEFAULTS.intro);
 
 assert.match(buildIcs(lead), /DTSTART:20261210T020000Z[\s\S]*Contoh\\, Sdn[\s\S]*TRIGGER:-PT1H/);
 assert.match(gcalUrl(lead), /dates=20261210T020000Z%2F20261210T030000Z/);

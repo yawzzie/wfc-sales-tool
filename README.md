@@ -6,7 +6,7 @@ Scan a name card, book the appointment, send the introduction by WhatsApp or ema
 
 1. Open the hosted link.
 2. iPhone (Safari): Share, then **Add to Home Screen**. Android (Chrome): menu, then **Add to Home screen**.
-3. Open it from the icon, go to Settings (top right) and fill in your name, title and phone.
+3. Open it from the icon, go to Settings (top right) and fill in your name and job title.
 
 ## Switch on Google sign-in and cloud backup
 
