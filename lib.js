@@ -17,9 +17,9 @@ export const fmtTime = ms => new Date(ms).toLocaleTimeString('en-US', { hour: 'n
 export function waNumber(phone) {
   const raw = String(phone ?? '').trim().replace(/\(0\)/g, '');
   const d = raw.replace(/\D/g, '');
-  if (raw.startsWith('+')) return d;
   if (d.startsWith('00')) return d.slice(2);
-  if (d.startsWith('0')) return '60' + d.slice(1);
+  if (d.startsWith('0')) return '60' + d.slice(1); // also covers cards misprinted "+012..."
+  if (!raw.startsWith('+') && /^1[3-9]\d{9}$/.test(d)) return '86' + d; // China mobile printed without +86
   return d;
 }
 

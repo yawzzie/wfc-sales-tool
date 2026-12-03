@@ -6,6 +6,9 @@ assert.equal(waNumber('012-345 6789'), '60123456789');
 assert.equal(waNumber('+60 (0)12 345 6789'), '60123456789');
 assert.equal(waNumber('+65 9123 4567'), '6591234567');
 assert.equal(waNumber('60123456789'), '60123456789');
+assert.equal(waNumber('+012-345 6789'), '60123456789');
+assert.equal(waNumber('13800138000'), '8613800138000');
+assert.equal(waNumber('+60 (12) 345 6789'), '60123456789');
 
 const card = parseCard(`AI SOLUTIONS | AMR AUTOMATION
 TAN MEI LING

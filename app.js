@@ -198,7 +198,7 @@ const pages = {
         ${l.when && !l.done ? '<button class="ghost" id="done">Mark as met</button>' : ''}
       </div>
       <div class="card">
-        ${l.phone ? `<a href="tel:${esc(l.phone.replace(/[^\d+]/g, ''))}">${esc(l.phone)}</a><br>` : ''}
+        ${l.phone ? `<a href="tel:${esc(l.phone.replace(/[^\d+]/g, '').replace(/^\+0/, '0'))}">${esc(l.phone)}</a><br>` : ''}
         ${l.email ? `<a href="mailto:${esc(l.email)}">${esc(l.email)}</a><br>` : ''}
         ${l.notes ? `<p class="sub" style="margin:10px 0 0;white-space:pre-wrap">${esc(l.notes)}</p>` : ''}
         <a class="btn ghost" href="#edit/${esc(id)}">Edit details</a>
